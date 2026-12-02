@@ -48,7 +48,7 @@
     .sync-status.online .sync-dot { background: var(--success); }
     .sync-status.error .sync-dot { background: var(--danger); }
 
-    button { cursor: pointer; padding: 7px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 0.82rem; transition: 0.1s ease-in-out; display: inline-flex; align-items: center; justify-content: center; gap: 5px; touch-action: manipulation; }
+    button { cursor: pointer; padding: 7px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 0.82rem; transition: 0.1s ease-in-out; display: inline-flex; align-items: center; justify-content: center; gap: 5px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     button:active { transform: scale(0.97); }
     .btn-primary { background-color: var(--primary); color: #fff; }
     .btn-primary:hover { background-color: var(--primary-dark); }
@@ -297,7 +297,7 @@
     <div class="header-actions no-print">
       <button type="button" class="btn-outline" onclick="openTalkPickerModal()">📖 1~194번 연제</button>
       <button type="button" class="btn-image" onclick="generateTalkPlanImage()">🖼️ 사진(이미지) 저장</button>
-      <button type="button" class="btn-print" onclick="fastPrint()">🖨️ A4 계획표 인쇄 / PDF</button>
+      <button type="button" class="btn-print" onclick="window.print()">🖨️ A4 계획표 인쇄 / PDF</button>
       <button type="button" class="btn-outline" onclick="exportData()">💾 백업</button>
     </div>
   </header>
@@ -951,11 +951,7 @@
     else if (tabId === 'settingsTab') renderBackupList();
   }
 
-  // ★ 아이폰/맥북/갤럭시 즉시 반응 인쇄 호출
   function fastPrint() {
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-      document.activeElement.blur();
-    }
     window.print();
   }
 
@@ -1079,7 +1075,6 @@
     if (imgPeriodBadge) imgPeriodBadge.innerText = periodText;
   }
 
-  // ★ 세로형 이미지 생성
   function generateTalkPlanImage() {
     const template = document.getElementById("talkImageCaptureTemplate");
     if (!template) return;
