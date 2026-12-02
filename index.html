@@ -48,7 +48,8 @@
     .sync-status.online .sync-dot { background: var(--success); }
     .sync-status.error .sync-dot { background: var(--danger); }
 
-    button { cursor: pointer; padding: 7px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 0.82rem; transition: 0.15s ease-in-out; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    button { cursor: pointer; padding: 7px 12px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 0.82rem; transition: 0.1s ease-in-out; display: inline-flex; align-items: center; justify-content: center; gap: 5px; touch-action: manipulation; }
+    button:active { transform: scale(0.97); }
     .btn-primary { background-color: var(--primary); color: #fff; }
     .btn-primary:hover { background-color: var(--primary-dark); }
     .btn-outline { background-color: #fff; border-color: var(--border); color: var(--text); }
@@ -170,7 +171,7 @@
     .talk-item:hover { background: #eff6ff; border-color: var(--primary); }
     .talk-no { font-weight: 700; color: var(--primary); min-width: 48px; }
 
-    /* 인쇄 최적화 */
+    /* 인쇄 및 캡처 전용 스타일 (세로형) */
     .print-only-container { display: none; }
 
     .print-header-box {
@@ -182,18 +183,18 @@
       margin-bottom: 6px;
     }
     .print-header-box h2 {
-      font-size: 1.55rem;
+      font-size: 1.35rem;
       font-weight: 800;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       color: #1b5e20;
     }
     .print-meta-badge {
-      font-size: 9pt;
+      font-size: 8.2pt;
       font-weight: 700;
       color: #2e7d32;
       background: #f1f8e9;
       border: 1px solid #c8e6c9;
-      padding: 3px 10px;
+      padding: 3px 8px;
       border-radius: 4px;
     }
 
@@ -208,18 +209,18 @@
     .print-table th { 
       background-color: #e8f5e9; 
       color: #1b5e20;
-      font-size: 9.5pt;
+      font-size: 8.2pt;
       font-weight: 800;
       text-align: center;
       border: 1px solid #c8e6c9;
       border-bottom: 2px solid #81c784;
-      padding: 7px 2px;
+      padding: 5px 2px;
       white-space: nowrap !important;
     }
 
     .print-table td { 
       border: 1px solid #e0e0e0; 
-      padding: 5.6px 4px;
+      padding: 4.5px 3px;
       color: #111; 
       vertical-align: middle;
       white-space: normal;
@@ -230,37 +231,46 @@
 
     .print-table .date-col { 
       font-weight: 700 !important;
-      font-size: 8.2pt !important;
+      font-size: 7.4pt !important;
       color: #1e293b !important;
       white-space: nowrap !important;
       letter-spacing: -0.5px !important;
       padding-left: 2px !important;
       padding-right: 2px !important;
     }
-    .print-table .talk-no-col { font-weight: 800; color: #1565c0; font-size: 8.6pt; }
-    .print-table .title-col { font-weight: 600; color: #111; text-align: left; padding-left: 6px; font-size: 8.2pt; }
+    .print-table .talk-no-col { font-weight: 800; color: #1565c0; font-size: 7.5pt; }
+    .print-table .title-col { font-weight: 600; color: #111; text-align: left; padding-left: 5px; font-size: 7.4pt; }
     .print-table .empty-cell { color: transparent !important; }
     .print-badge-special { 
       display: inline-block;
       border: 1px solid #d97706; 
       background: #fffbeb; 
       color: #b45309; 
-      font-size: 6.5pt; 
+      font-size: 5.8pt; 
       font-weight: 700; 
       padding: 0 2px; 
       border-radius: 3px; 
       margin-left: 2px; 
     }
 
+    /* 세로형 사진 캡처 컨테이너 전용 미세 조정 */
+    #talkImageCaptureTemplate .print-header-box h2 { font-size: 1.25rem; }
+    #talkImageCaptureTemplate .print-table th { font-size: 7.8pt; padding: 5px 2px; }
+    #talkImageCaptureTemplate .print-table td { padding: 4px 2px; }
+    #talkImageCaptureTemplate .date-col { font-size: 7pt !important; letter-spacing: -0.6px !important; }
+    #talkImageCaptureTemplate .title-col { font-size: 7pt; padding-left: 4px; }
+    #talkImageCaptureTemplate .talk-no-col { font-size: 7pt; }
+    #talkImageCaptureTemplate td.center { font-size: 7pt; }
+
     @media print {
-      @page { size: A4 landscape; margin: 6mm 8mm; }
+      @page { size: A4 portrait; margin: 6mm 6mm; }
       html, body { 
         background: #fff !important; 
         padding: 0 !important; 
         margin: 0 !important; 
         color: #111 !important;
-        font-size: 8.4pt !important;
-        line-height: 1.25 !important;
+        font-size: 7.8pt !important;
+        line-height: 1.2 !important;
         -webkit-print-color-adjust: exact !important; 
         print-color-adjust: exact !important;
       }
@@ -299,7 +309,7 @@
     <button type="button" class="tab-btn" onclick="switchTab('settingsTab', event)">⚙️ 백업 및 설정</button>
   </div>
 
-  <!-- A4 가로 인쇄 전용 영역 -->
+  <!-- A4 세로 인쇄 전용 영역 -->
   <div class="print-only-container">
     <div class="print-header-box">
       <h2>회중 공개강연 계획표</h2>
@@ -308,13 +318,13 @@
     <table class="print-table">
       <thead>
         <tr>
-          <th style="width: 13%;">날짜</th>
+          <th style="width: 15%;">날짜</th>
           <th style="width: 7%;">번호</th>
           <th style="width: 9%;">연사</th>
           <th style="width: 10%;">회중</th>
-          <th style="width: 33%;">연설주제</th>
-          <th style="width: 9%;">사회자</th>
-          <th style="width: 9%;">낭독자</th>
+          <th style="width: 29%;">연설주제</th>
+          <th style="width: 10%;">사회자</th>
+          <th style="width: 10%;">낭독자</th>
           <th style="width: 10%;">후대</th>
         </tr>
       </thead>
@@ -322,8 +332,8 @@
     </table>
   </div>
 
-  <!-- 오프스크린 고화질 이미지 캡처용 템플릿 -->
-  <div id="talkImageCaptureTemplate" style="position: absolute; left: -9999px; top: -9999px; width: 1280px; background: #ffffff; padding: 24px;">
+  <!-- 세로형 고화질 이미지 캡처용 템플릿 (너비 794px 세로 비율) -->
+  <div id="talkImageCaptureTemplate" style="position: fixed; left: -9999px; top: 0; width: 794px; background: #ffffff; padding: 18px;">
     <div class="print-header-box">
       <h2>회중 공개강연 계획표</h2>
       <div class="print-meta-badge" id="imageCapturePeriodBadge">계획 기간: -</div>
@@ -331,13 +341,13 @@
     <table class="print-table">
       <thead>
         <tr>
-          <th style="width: 13%;">날짜</th>
+          <th style="width: 15%;">날짜</th>
           <th style="width: 7%;">번호</th>
           <th style="width: 9%;">연사</th>
           <th style="width: 10%;">회중</th>
-          <th style="width: 33%;">연설주제</th>
-          <th style="width: 9%;">사회자</th>
-          <th style="width: 9%;">낭독자</th>
+          <th style="width: 29%;">연설주제</th>
+          <th style="width: 10%;">사회자</th>
+          <th style="width: 10%;">낭독자</th>
           <th style="width: 10%;">후대</th>
         </tr>
       </thead>
@@ -635,7 +645,6 @@
 </div>
 
 <script>
-  // Firebase 초기화 및 기존 경로(`sarangGroup/publicTalkSchedules`) 유지
   const firebaseConfig = {
     apiKey: "AIzaSyCdZlSMTeiZvmN_qn4Yqva06NE_NR7QB7I",
     authDomain: "love-d0dcf.firebaseapp.com",
@@ -650,7 +659,6 @@
   }
   const db = firebase.firestore();
   
-  // 기존 백업이 저장된 경로 및 하위 컬렉션 유지
   const MAIN_DOC = db.collection("sarangGroup").doc("publicTalkSchedules");
   const BACKUPS_COL = MAIN_DOC.collection("backups");
 
@@ -731,7 +739,7 @@
   let schedules = [];
   let pickerTargetIsForm = false;
   let isFirstLoad = true;
-  let isServerSynced = false; // 서버 동기화 완료 전 덮어쓰기 방지 잠금
+  let isServerSynced = false;
   let currentGeneratedBlob = null;
   let currentGeneratedFilename = "";
 
@@ -762,7 +770,6 @@
     renderSchedules();
   }
 
-  // 실시간 데이터 로드 및 24시간 주기 자동 백업 체크 (`sarangGroup/publicTalkSchedules`)
   MAIN_DOC.onSnapshot((docSnap) => {
     const syncStatusEl = document.getElementById("syncStatus");
     if (docSnap.exists) {
@@ -809,7 +816,6 @@
     showUpdateToast();
   }
 
-  // 24시간 주기 자동 백업 및 최근 10개 유지 (기존 백업 데이터 유지)
   async function checkAndRunDailyBackup() {
     try {
       const backupsSnap = await BACKUPS_COL.orderBy("timestamp", "desc").get();
@@ -945,13 +951,14 @@
     else if (tabId === 'settingsTab') renderBackupList();
   }
 
+  // ★ 아이폰/맥북/갤럭시 즉시 반응 인쇄 호출
   function fastPrint() {
-    window.requestAnimationFrame(() => {
-      window.print();
-    });
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    window.print();
   }
 
-  // 1. 연설 계획표 렌더링 (후대 포함)
   function renderSchedules() {
     const tbody = document.getElementById("scheduleBody");
     const mobileContainer = document.getElementById("mobileCardsContainer");
@@ -1072,6 +1079,7 @@
     if (imgPeriodBadge) imgPeriodBadge.innerText = periodText;
   }
 
+  // ★ 세로형 이미지 생성
   function generateTalkPlanImage() {
     const template = document.getElementById("talkImageCaptureTemplate");
     if (!template) return;
@@ -1079,12 +1087,13 @@
     renderSchedules();
 
     const baseYM = document.getElementById("scheduleStartMonth")?.value || new Date().toISOString().slice(0, 7);
-    currentGeneratedFilename = `공개강연계획표_${baseYM}_6개월.png`;
+    currentGeneratedFilename = `공개강연계획표_${baseYM}_6개월_세로.png`;
 
     html2canvas(template, {
       scale: 2.5,
       backgroundColor: "#ffffff",
-      useCORS: true
+      useCORS: true,
+      windowWidth: 820
     }).then(canvas => {
       canvas.toBlob(blob => {
         currentGeneratedBlob = blob;
@@ -1213,7 +1222,6 @@
     });
   }
 
-  // 날짜 포맷 헬퍼 (로컬 타임존 기준 YYYY-MM-DD 정확 반환)
   function formatLocalYYYYMMDD(dateObj) {
     const y = dateObj.getFullYear();
     const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1221,7 +1229,6 @@
     return `${y}-${m}-${d}`;
   }
 
-  // 2026년은 토요일(6), 2027년 1월부터는 일요일(0) 자동 적용 슬롯 생성
   async function generate6MonthsSlots() {
     const startVal = document.getElementById("scheduleStartMonth").value;
     if (!startVal) return alert("생성을 시작할 년월을 선택해주세요.");
@@ -1234,7 +1241,6 @@
       const targetYear = d.getFullYear();
       const targetMonthIdx = d.getMonth();
 
-      // 자동 모드: 2026년 이하는 토요일(6), 2027년 1월 이상은 일요일(0)
       let targetDay;
       if (mode === "auto") {
         targetDay = targetYear >= 2027 ? 0 : 6;
@@ -1282,14 +1288,13 @@
     }
   }
 
-  // 기존에 이미 생성된 2027년 1월 이후의 토요일 일정을 일요일(+1일)로 일괄 이동
   async function shift2027SaturdayToSunday() {
     let targetCount = 0;
     schedules.forEach(item => {
       if (item.date && item.date >= "2027-01-01") {
         const [y, m, d] = item.date.split("-").map(Number);
         const dt = new Date(y, m - 1, d);
-        if (dt.getDay() === 6) { // 토요일인 경우
+        if (dt.getDay() === 6) {
           targetCount++;
         }
       }
