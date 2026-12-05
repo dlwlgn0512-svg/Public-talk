@@ -10,8 +10,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
   <!-- 고화질 이미지 캡처 라이브러리 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <!-- PDF 내보내기 라이브러리 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- PDF 생성 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <style>
     :root {
@@ -42,6 +42,7 @@
 
     h1 { font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ver-badge { font-size: 0.7rem; background: #fef3c7; color: #b45309; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
 
     .sync-status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 600; padding: 3px 8px; border-radius: 9999px; background: #e2e8f0; color: #475569; }
     .sync-status.online { background: #dcfce7; color: #15803d; }
@@ -184,6 +185,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      z-index: -1;
     }
 
     .print-header-box {
@@ -239,6 +241,8 @@
       white-space: normal;
       font-size: 9.5pt;
       text-align: center;
+      overflow: visible;
+      text-overflow: clip;
     }
 
     .print-table tr:nth-child(even) td { background-color: #fafafa; }
@@ -279,6 +283,7 @@
     <div>
       <h1>
         회중 공개강연 계획표 및 연제 관리
+        <span class="ver-badge">v3</span>
         <span class="sync-status" id="syncStatus"><span class="sync-dot"></span>클라우드 연결 중...</span>
       </h1>
       <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">실시간 양방향 동기화 및 24시간 자동 백업 (love-d0dcf)</p>
@@ -348,11 +353,11 @@
       <table id="scheduleTable">
         <thead>
           <tr>
-            <th class="center" style="width: 13%;">날짜</th>
+            <th class="center" style="width: 16%;">날짜</th>
             <th class="center" style="width: 7%;">번호</th>
             <th class="center" style="width: 9%;">연사</th>
             <th class="center" style="width: 10%;">회중</th>
-            <th style="width: 31%;">연설주제</th>
+            <th style="width: 28%;">연설주제</th>
             <th class="center" style="width: 9%;">사회자</th>
             <th class="center" style="width: 9%;">낭독자</th>
             <th class="center" style="width: 9%;">후대</th>
@@ -1050,24 +1055,43 @@
     return `공개강연계획표_${baseYM}_6개월_A4.${ext}`;
   }
 
-  function generateTalkPlanImage() {
+  // A4 템플릿을 잠깐 화면 안으로 옮겨서 캡처한 뒤 원래 위치로 되돌림
+  async function captureTemplateCanvas() {
     const template = document.getElementById("talkImageCaptureTemplate");
-    if (!template) return;
+    if (!template) throw new Error("템플릿을 찾을 수 없습니다.");
+    if (typeof html2canvas === "undefined") throw new Error("이미지 캡처 라이브러리(html2canvas)가 로드되지 않았습니다.");
 
     renderSchedules();
 
-    const baseYM = document.getElementById("scheduleStartMonth")?.value || new Date().toISOString().slice(0, 7);
-    currentGeneratedFilename = buildPlanFileName("png");
+    template.style.left = "0px";
+    template.style.zIndex = "-1";
+    template.style.opacity = "1";
+    await new Promise(r => setTimeout(r, 150));
 
-    html2canvas(template, {
-      scale: 3.125,
-      width: 794,
-      height: 1123,
-      windowWidth: 794,
-      windowHeight: 1123,
-      backgroundColor: "#ffffff",
-      useCORS: true
-    }).then(src => {
+    try {
+      return await html2canvas(template, {
+        scale: 3,
+        width: 794,
+        height: 1123,
+        windowWidth: 794,
+        windowHeight: 1123,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        scrollX: 0,
+        scrollY: 0
+      });
+    } finally {
+      template.style.left = "-9999px";
+    }
+  }
+
+  async function generateTalkPlanImage() {
+    try {
+      const baseYM = document.getElementById("scheduleStartMonth")?.value || new Date().toISOString().slice(0, 7);
+      currentGeneratedFilename = buildPlanFileName("png");
+
+      const src = await captureTemplateCanvas();
+
       const out = document.createElement("canvas");
       out.width = 2480;
       out.height = 3508;
@@ -1093,33 +1117,28 @@
           downloadImageDirectly();
         }
       }, "image/png");
-    }).catch(err => {
+    } catch (err) {
       console.error("이미지 생성 오류:", err);
-      alert("이미지 생성 중 오류가 발생했습니다.");
-    });
+      alert("이미지 생성 중 오류가 발생했습니다.\n" + err.message);
+    }
   }
 
   async function exportPlanPdf() {
-    const template = document.getElementById("talkImageCaptureTemplate");
-    if (!template) return;
-
-    renderSchedules();
-
     try {
-      await html2pdf()
-        .set({
-          margin: 0,
-          filename: buildPlanFileName("pdf"),
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", windowWidth: 794 },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-        })
-        .from(template)
-        .save();
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error("PDF 라이브러리(jsPDF)가 로드되지 않았습니다. 인터넷 연결을 확인하거나 새로고침(Ctrl+Shift+R) 후 다시 시도해 주세요.");
+      }
+
+      const src = await captureTemplateCanvas();
+      const imgData = src.toDataURL("image/jpeg", 0.98);
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
+      pdf.save(buildPlanFileName("pdf"));
     } catch (err) {
       console.error("PDF 생성 오류:", err);
-      alert("PDF 생성 중 오류가 발생했습니다.");
+      alert("PDF 생성 중 오류가 발생했습니다.\n" + err.message);
     }
   }
 
