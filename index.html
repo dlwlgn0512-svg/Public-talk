@@ -261,6 +261,10 @@
     #talkImageCaptureTemplate .talk-no-col { font-size: 9.5pt; }
     #talkImageCaptureTemplate td.center { font-size: 9.5pt; }
     #talkImageCaptureTemplate .print-badge-special { font-size: 7pt; }
+    #talkImageCaptureTemplate .print-table td:nth-child(3),
+    #talkImageCaptureTemplate .print-table td:nth-child(4),
+    #talkImageCaptureTemplate .print-table td:nth-child(6),
+    #talkImageCaptureTemplate .print-table td:nth-child(7) { font-size: 8.5pt; }
 
     @media print {
       @page { size: A4 portrait; margin: 6mm 6mm; }
@@ -339,14 +343,14 @@
     <table class="print-table">
       <thead>
         <tr>
-          <th style="width: 15%;">날짜</th>
+          <th style="width: 10%;">날짜</th>
           <th style="width: 7%;">번호</th>
           <th style="width: 9%;">연사</th>
-          <th style="width: 10%;">회중</th>
-          <th style="width: 29%;">연설주제</th>
-          <th style="width: 10%;">사회자</th>
-          <th style="width: 10%;">낭독자</th>
-          <th style="width: 10%;">후대</th>
+          <th style="width: 9%;">회중</th>
+          <th style="width: 35%;">연설주제</th>
+          <th style="width: 7%;">사회자</th>
+          <th style="width: 7%;">낭독자</th>
+          <th style="width: 8%;">후대</th>
         </tr>
       </thead>
       <tbody id="imageCaptureTableBody"></tbody>
