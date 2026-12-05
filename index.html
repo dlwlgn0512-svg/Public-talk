@@ -10,6 +10,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
   <!-- 고화질 이미지 캡처 라이브러리 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- PDF 내보내기 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
     :root {
@@ -54,8 +56,8 @@
     .btn-primary:hover { background-color: var(--primary-dark); }
     .btn-outline { background-color: #fff; border-color: var(--border); color: var(--text); }
     .btn-outline:hover { background-color: #f1f5f9; }
-    .btn-print { background-color: #0f172a; color: #fff; }
-    .btn-print:hover { background-color: #334155; }
+    .btn-pdf { background-color: #0f172a; color: #fff; }
+    .btn-pdf:hover { background-color: #334155; }
     .btn-image { background-color: #7c3aed; color: #fff; }
     .btn-image:hover { background-color: #6d28d9; }
     .btn-warning { background-color: #fef3c7; color: #b45309; border-color: #fde68a; }
@@ -169,7 +171,20 @@
     .talk-item:hover { background: #eff6ff; border-color: var(--primary); }
     .talk-no { font-weight: 700; color: var(--primary); min-width: 48px; }
 
-    .print-only-container { display: none; }
+    /* ===== PDF / 이미지 저장용 A4 템플릿 (화면에는 보이지 않음) ===== */
+    #talkImageCaptureTemplate {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 794px;
+      height: 1123px;
+      box-sizing: border-box;
+      background: #ffffff;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
     .print-header-box {
       display: flex;
@@ -177,22 +192,23 @@
       align-items: flex-end;
       border-bottom: 2px solid #2e7d32;
       padding-bottom: 5px;
-      margin-bottom: 6px;
+      margin-bottom: 14px;
     }
     .print-header-box h2 {
-      font-size: 1.35rem;
+      font-size: 1.6rem;
       font-weight: 800;
       letter-spacing: 1px;
       color: #1b5e20;
     }
     .print-meta-badge {
-      font-size: 8.2pt;
+      font-size: 10pt;
       font-weight: 700;
       color: #2e7d32;
       background: #f1f8e9;
       border: 1px solid #c8e6c9;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 4px;
+      white-space: nowrap;
     }
 
     .print-table {
@@ -206,84 +222,53 @@
     .print-table th {
       background-color: #e8f5e9;
       color: #1b5e20;
-      font-size: 8.2pt;
+      font-size: 10pt;
       font-weight: 800;
       text-align: center;
       border: 1px solid #c8e6c9;
       border-bottom: 2px solid #81c784;
-      padding: 5px 2px;
+      padding: 8px 2px;
       white-space: nowrap !important;
     }
 
     .print-table td {
       border: 1px solid #e0e0e0;
-      padding: 4.5px 3px;
+      padding: 7px 3px;
       color: #111;
       vertical-align: middle;
       white-space: normal;
+      font-size: 9.5pt;
+      text-align: center;
     }
 
     .print-table tr:nth-child(even) td { background-color: #fafafa; }
-    .print-table td.center { text-align: center; }
 
+    /* 날짜: 한 줄 고정, 특별강연/순회대회 표시는 날짜 아래 줄 */
     .print-table .date-col {
-      font-weight: 700 !important;
-      font-size: 7.4pt !important;
-      color: #1e293b !important;
-      white-space: nowrap !important;
-      letter-spacing: -0.5px !important;
-      padding-left: 2px !important;
-      padding-right: 2px !important;
+      font-weight: 700;
+      font-size: 9pt;
+      color: #1e293b;
+      white-space: nowrap;
+      letter-spacing: -0.5px;
+      padding: 4px 2px;
     }
-    .print-table .talk-no-col { font-weight: 800; color: #1565c0; font-size: 7.5pt; }
-    .print-table .title-col { font-weight: 600; color: #111; text-align: left; padding-left: 5px; font-size: 7.4pt; }
+    .print-table .talk-no-col { font-weight: 800; color: #1565c0; font-size: 9.5pt; }
+    .print-table .title-col { font-weight: 600; color: #111; text-align: left; padding-left: 6px; font-size: 9.5pt; }
+    .print-table .small-col { font-size: 8.5pt; }
     .print-table .empty-cell { color: transparent !important; }
+
     .print-badge-special {
-      display: inline-block;
+      display: block;
+      width: fit-content;
+      margin: 2px auto 0;
       border: 1px solid #d97706;
       background: #fffbeb;
       color: #b45309;
-      font-size: 5.8pt;
+      font-size: 7pt;
       font-weight: 700;
-      padding: 0 2px;
+      padding: 0 4px;
       border-radius: 3px;
-      margin-left: 2px;
-    }
-
-    /* 이미지 저장용 A4 템플릿 전용 스타일 */
-    #talkImageCaptureTemplate .print-header-box h2 { font-size: 1.6rem; }
-    #talkImageCaptureTemplate .print-header-box { margin-bottom: 14px; }
-    #talkImageCaptureTemplate .print-meta-badge { font-size: 10pt; padding: 4px 10px; }
-    #talkImageCaptureTemplate .print-table th { font-size: 10pt; padding: 8px 3px; }
-    #talkImageCaptureTemplate .print-table td { padding: 7px 3px; font-size: 9.5pt; }
-    #talkImageCaptureTemplate .date-col { font-size: 9pt !important; letter-spacing: -0.5px !important; }
-    #talkImageCaptureTemplate .title-col { font-size: 9.5pt; padding-left: 6px; }
-    #talkImageCaptureTemplate .talk-no-col { font-size: 9.5pt; }
-    #talkImageCaptureTemplate td.center { font-size: 9.5pt; }
-    #talkImageCaptureTemplate .print-badge-special { font-size: 7pt; }
-    #talkImageCaptureTemplate .print-table td:nth-child(3),
-    #talkImageCaptureTemplate .print-table td:nth-child(4),
-    #talkImageCaptureTemplate .print-table td:nth-child(6),
-    #talkImageCaptureTemplate .print-table td:nth-child(7) { font-size: 8.5pt; }
-
-    @media print {
-      @page { size: A4 portrait; margin: 6mm 6mm; }
-      html, body {
-        background: #fff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        color: #111 !important;
-        font-size: 7.8pt !important;
-        line-height: 1.2 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      header, .nav-tabs, .toolbar, .no-print, button, .action-cell, .mobile-cards, #managementTab, #historyTab, #settingsTab, .tab-content, .update-toast {
-        display: none !important;
-      }
-
-      .print-only-container { display: block !important; width: 100% !important; }
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -301,7 +286,7 @@
     <div class="header-actions no-print">
       <button type="button" class="btn-outline" onclick="openTalkPickerModal()">📖 1~194번 연제</button>
       <button type="button" class="btn-image" onclick="generateTalkPlanImage()">🖼️ 사진(이미지) 저장</button>
-      <button type="button" class="btn-print" onclick="window.print()">🖨️ A4 계획표 인쇄 / PDF</button>
+      <button type="button" class="btn-pdf" onclick="exportPlanPdf()">📄 계획표 PDF 저장</button>
       <button type="button" class="btn-outline" onclick="exportData()">💾 백업</button>
     </div>
   </header>
@@ -313,29 +298,7 @@
     <button type="button" class="tab-btn" onclick="switchTab('settingsTab', event)">⚙️ 백업 및 설정</button>
   </div>
 
-  <div class="print-only-container">
-    <div class="print-header-box">
-      <h2>회중 공개강연 계획표</h2>
-      <div class="print-meta-badge" id="printPeriodBadge">계획 기간: -</div>
-    </div>
-    <table class="print-table">
-      <thead>
-        <tr>
-          <th style="width: 20%;">날짜</th>
-          <th style="width: 7%;">번호</th>
-          <th style="width: 7%;">연사</th>
-          <th style="width: 9%;">회중</th>
-          <th style="width: 35%;">연설주제</th>
-          <th style="width: 7%;">사회자</th>
-          <th style="width: 7%;">낭독자</th>
-          <th style="width: 8%;">후대</th>
-        </tr>
-      </thead>
-      <tbody id="printTableBody"></tbody>
-    </table>
-  </div>
-
-  <div id="talkImageCaptureTemplate" style="position: fixed; left: -9999px; top: 0; width: 794px; height: 1123px; box-sizing: border-box; background: #ffffff; padding: 36px 40px; display: flex; flex-direction: column; overflow: hidden;">
+  <div id="talkImageCaptureTemplate">
     <div class="print-header-box">
       <h2>회중 공개강연 계획표</h2>
       <div class="print-meta-badge" id="imageCapturePeriodBadge">계획 기간: -</div>
@@ -343,13 +306,13 @@
     <table class="print-table">
       <thead>
         <tr>
-          <th style="width: 20%;">날짜</th>
+          <th style="width: 16%;">날짜</th>
           <th style="width: 7%;">번호</th>
-          <th style="width: 9%;">연사</th>
+          <th style="width: 8%;">연사</th>
           <th style="width: 9%;">회중</th>
-          <th style="width: 35%;">연설주제</th>
-          <th style="width: 7%;">사회자</th>
-          <th style="width: 7%;">낭독자</th>
+          <th style="width: 36%;">연설주제</th>
+          <th style="width: 8%;">사회자</th>
+          <th style="width: 8%;">낭독자</th>
           <th style="width: 8%;">후대</th>
         </tr>
       </thead>
@@ -974,13 +937,11 @@
   function renderSchedules() {
     const tbody = document.getElementById("scheduleBody");
     const mobileContainer = document.getElementById("mobileCardsContainer");
-    const printTbody = document.getElementById("printTableBody");
     const imgTbody = document.getElementById("imageCaptureTableBody");
-    if (!tbody || !mobileContainer || !printTbody || !imgTbody) return;
+    if (!tbody || !mobileContainer || !imgTbody) return;
 
     tbody.innerHTML = "";
     mobileContainer.innerHTML = "";
-    printTbody.innerHTML = "";
     imgTbody.innerHTML = "";
 
     const baseYM = document.getElementById("scheduleStartMonth")?.value;
@@ -995,7 +956,6 @@
       const emptyMsg = `<div style="text-align:center; padding:30px; color:var(--text-muted);">${range.start} ~ ${range.end} (6개월) 기간에 등록된 일정이 없습니다.<br>[6개월 슬롯 자동 생성]을 눌러보세요.</div>`;
       tbody.innerHTML = `<tr><td colspan="9">${emptyMsg}</td></tr>`;
       mobileContainer.innerHTML = emptyMsg;
-      printTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px;">해당 기간에 일정이 없습니다.</td></tr>`;
       imgTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px;">해당 기간에 일정이 없습니다.</td></tr>`;
       return;
     }
@@ -1031,24 +991,21 @@
       `;
       tbody.appendChild(tr);
 
-      const rowHTML = `
-        <td class="center date-col">${item.date}${printSpecialBadge}</td>
+      const imgTr = document.createElement("tr");
+      imgTr.innerHTML = `
+        <td class="center date-col">
+          <div>${item.date}</div>
+          ${printSpecialBadge}
+        </td>
         <td class="center talk-no-col ${!item.talkNo ? 'empty-cell' : ''}">${item.talkNo ? item.talkNo + '번' : '-'}</td>
-        <td class="center ${!item.speaker ? 'empty-cell' : ''}"><strong>${item.speaker || '-'}</strong></td>
-        <td class="center ${!item.congregation ? 'empty-cell' : ''}">${item.congregation || '-'}</td>
+        <td class="center small-col ${!item.speaker ? 'empty-cell' : ''}"><strong>${item.speaker || '-'}</strong></td>
+        <td class="center small-col ${!item.congregation ? 'empty-cell' : ''}">${item.congregation || '-'}</td>
         <td class="title-col ${!item.talkTitle ? 'empty-cell' : ''}">${item.talkTitle || '-'}</td>
-        <td class="center ${!item.chairman ? 'empty-cell' : ''}">${item.chairman || '-'}</td>
-        <td class="center ${!item.reader ? 'empty-cell' : ''}">${item.reader || '-'}</td>
+        <td class="center small-col ${!item.chairman ? 'empty-cell' : ''}">${item.chairman || '-'}</td>
+        <td class="center small-col ${!item.reader ? 'empty-cell' : ''}">${item.reader || '-'}</td>
         <td class="center ${!item.nextSpeaker ? 'empty-cell' : ''}">${item.nextSpeaker || '-'}</td>
       `;
-
-      const pTr = document.createElement("tr");
-      pTr.innerHTML = rowHTML;
-      printTbody.appendChild(pTr);
-
-      const iTr = document.createElement("tr");
-      iTr.innerHTML = rowHTML;
-      imgTbody.appendChild(iTr);
+      imgTbody.appendChild(imgTr);
 
       if (currentMonth !== lastMonth) {
         const mDivider = document.createElement("div");
@@ -1084,11 +1041,13 @@
     });
 
     const periodText = `계획 기간: ${range.start} ~ ${range.end} (6개월)`;
-    const printPeriodBadge = document.getElementById("printPeriodBadge");
-    if (printPeriodBadge) printPeriodBadge.innerText = periodText;
-
     const imgPeriodBadge = document.getElementById("imageCapturePeriodBadge");
     if (imgPeriodBadge) imgPeriodBadge.innerText = periodText;
+  }
+
+  function buildPlanFileName(ext) {
+    const baseYM = document.getElementById("scheduleStartMonth")?.value || new Date().toISOString().slice(0, 7);
+    return `공개강연계획표_${baseYM}_6개월_A4.${ext}`;
   }
 
   function generateTalkPlanImage() {
@@ -1098,7 +1057,7 @@
     renderSchedules();
 
     const baseYM = document.getElementById("scheduleStartMonth")?.value || new Date().toISOString().slice(0, 7);
-    currentGeneratedFilename = `공개강연계획표_${baseYM}_6개월_A4.png`;
+    currentGeneratedFilename = buildPlanFileName("png");
 
     html2canvas(template, {
       scale: 3.125,
@@ -1138,6 +1097,30 @@
       console.error("이미지 생성 오류:", err);
       alert("이미지 생성 중 오류가 발생했습니다.");
     });
+  }
+
+  async function exportPlanPdf() {
+    const template = document.getElementById("talkImageCaptureTemplate");
+    if (!template) return;
+
+    renderSchedules();
+
+    try {
+      await html2pdf()
+        .set({
+          margin: 0,
+          filename: buildPlanFileName("pdf"),
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", windowWidth: 794 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+        })
+        .from(template)
+        .save();
+    } catch (err) {
+      console.error("PDF 생성 오류:", err);
+      alert("PDF 생성 중 오류가 발생했습니다.");
+    }
   }
 
   function openImagePreviewModal(dataUrl) {
